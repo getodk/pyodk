@@ -120,6 +120,42 @@ class TestEntities(TestCase):
                         err.exception.args[0],
                     )
 
+    def test_merge__uses_specified_project_and_entity_list(self):
+        """Should make every request in the specified project, not the default."""
+        table = [
+            {"__id": "1", "__system": {"version": 1}, "label": "Sydney", "state": "VIC"},
+            {"__id": "2", "__system": {"version": 1}, "label": "Darwin", "state": "NT"},
+        ]
+        source = [
+            {"label": "Sydney", "state": "NSW"},  # update
+            {"label": "Brisbane", "state": "QLD", "postcode": "4000"},  # insert
+        ]
+        with patch.object(Session, "request") as mock_session, Client() as client:
+            mock_session.return_value.status_code = 200
+            mock_session.return_value.json.return_value = {
+                **entities_data.test_entities[0],
+                "value": table,
+                "success": True,
+            }
+            client.entities.default_entity_list_name = "default"
+            client.entities.merge(
+                data=source,
+                entity_list_name="test",
+                project_id=2,
+                delete_not_matched=True,
+            )
+        base = "projects/2/datasets/test"
+        self.assertEqual(
+            [
+                ("GET", f"{base}.svc/Entities"),
+                ("POST", f"{base}/properties"),
+                ("POST", f"{base}/entities"),
+                ("PATCH", f"{base}/entities/1"),
+                ("DELETE", f"{base}/entities/2"),
+            ],
+            [(c.kwargs["method"], c.kwargs["url"]) for c in mock_session.call_args_list],
+        )
+
 
 class TestPrepDataForMerge(TestCase):
     def test_noop__source_same_as_target(self):
