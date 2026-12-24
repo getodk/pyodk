@@ -553,7 +553,7 @@ class EntityService(Service):
         eln = pv.validate_entity_list_name(
             entity_list_name, self.default_entity_list_name
         )
-        target_data = self.get_table(entity_list_name=entity_list_name)["value"]
+        target_data = self.get_table(entity_list_name=eln, project_id=pid)["value"]
         merge_actions = self._prep_data_for_merge(
             source_data=data,
             target_data=target_data,
@@ -581,6 +581,7 @@ class EntityService(Service):
             self.create_many(
                 data=insert_filter,
                 entity_list_name=eln,
+                project_id=pid,
                 create_source=create_source,
                 source_size=source_size,
             )
@@ -589,11 +590,12 @@ class EntityService(Service):
                 self.update(
                     uuid=u["__id"],
                     entity_list_name=eln,
+                    project_id=pid,
                     label=u["label"],
                     data={k: u.get(k) for k in u if k in merge_actions.final_keys},
                     base_version=u["__system"]["version"],
                 )
         if delete_not_matched:
             for d in merge_actions.to_delete.values():
-                self.delete(uuid=d["__id"], entity_list_name=eln)
+                self.delete(uuid=d["__id"], entity_list_name=eln, project_id=pid)
         return merge_actions
