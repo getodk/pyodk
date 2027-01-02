@@ -41,3 +41,12 @@ A script that uses mail merge to create personalized Word documents with data fr
 [Create or Update Form script](create_or_update_form/create_or_update_form.py)
 
 A script to create or update a form, optionally with attachments.
+
+[Print approved submissions with repeats](repeat_report/repeat_report.py)
+
+Try the [sample data](repeat_report/case.json) before connecting to Central.
+From `docs/examples/repeat_report`, run `python repeat_report.py sample.html`
+and open the file in a browser. Print or save as PDF. A1 should have nine
+birds and zero frogs. A2 was rejected. A3 starts a new page with no
+observations. The script uses the same [form](notebooks/simple_repeat.xlsx)
+as the repeats notebook.
