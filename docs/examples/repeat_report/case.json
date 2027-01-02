@@ -1,0 +1,31 @@
+{
+  "input": {
+    "value": [
+      {
+        "__system": {"reviewState": "approved"},
+        "session_num": "A1",
+        "observation": [
+          {"thing": "Birds", "count": 7},
+          {"thing": "Frogs", "count": 0},
+          {"thing": "Birds", "count": 2}
+        ]
+      },
+      {
+        "__system": {"reviewState": "rejected"},
+        "session_num": "A2",
+        "observation": [{"thing": "Birds", "count": 90}]
+      },
+      {
+        "__system": {"reviewState": "approved"},
+        "session_num": "A3",
+        "observation": []
+      }
+    ]
+  },
+  "expected": {
+    "sessions": [
+      {"session": "A1", "rows": 3, "totals": {"Birds": 9, "Frogs": 0}},
+      {"session": "A3", "rows": 0, "totals": {}}
+    ]
+  }
+}
